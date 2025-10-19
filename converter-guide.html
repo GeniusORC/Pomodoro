@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>番茄时间应用 - APK转换指南</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+        .step-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .step-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <header class="bg-primary text-white py-10 px-4 shadow-lg">
+        <div class="max-w-4xl mx-auto text-center">
+            <img src="images/tomato-icon.png" alt="番茄图标" class="w-24 h-24 mx-auto mb-4">
+            <h1 class="text-3xl md:text-4xl font-bold mb-2">番茄时间应用</h1>
+            <p class="text-lg opacity-90">将PWA转换为APK的完整指南</p>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto py-12 px-4">
+        <section class="mb-16">
+            <h2 class="text-2xl font-bold mb-6 text-center text-gray-800">为什么选择我们的番茄应用？</h2>
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <i class="fa fa-clock-o text-4xl text-primary mb-4"></i>
+                    <h3 class="text-xl font-semibold mb-2">高效时间管理</h3>
+                    <p class="text-gray-600">基于番茄工作法的时间管理工具，帮助您提高工作效率和专注度。</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <i class="fa fa-line-chart text-4xl text-secondary mb-4"></i>
+                    <h3 class="text-xl font-semibold mb-2">数据统计</h3>
+                    <p class="text-gray-600">记录您的工作数据，包括完成的番茄数、专注时间和连续使用天数。</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <i class="fa fa-mobile text-4xl text-green-500 mb-4"></i>
+                    <h3 class="text-xl font-semibold mb-2">随时可用</h3>
+                    <p class="text-gray-600">离线工作，无需网络连接，随时随地使用您的番茄计时器。</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-16">
+            <h2 class="text-2xl font-bold mb-8 text-center text-gray-800">如何将PWA转换为APK？</h2>
+            
+            <div class="space-y-8">
+                <!-- 步骤1 -->
+                <div class="step-card bg-white p-6 rounded-lg shadow-md flex flex-col md:flex-row">
+                    <div class="flex-shrink-0 w-16 h-16 rounded-full bg-primary text-white flex items-center justify-center text-2xl font-bold mb-4 md:mb-0">1</div>
+                    <div class="md:ml-6">
+                        <h3 class="text-xl font-semibold mb-3">准备PWA文件</h3>
+                        <p class="text-gray-600 mb-4">确保您已拥有所有必要的PWA文件：index.html、manifest.json、service-worker.js以及所有图标文件。</p>
+                        <div class="bg-gray-100 p-4 rounded-md">
+                            <p class="text-sm text-gray-600"><i class="fa fa-check-circle text-green-500 mr-2"></i> 所有文件已包含在本项目中</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 步骤2 -->
+                <div class="step-card bg-white p-6 rounded-lg shadow-md flex flex-col md:flex-row">
+                    <div class="flex-shrink-0 w-16 h-16 rounded-full bg-primary text-white flex items-center justify-center text-2xl font-bold mb-4 md:mb-0">2</div>
+                    <div class="md:ml-6">
+                        <h3 class="text-xl font-semibold mb-3">部署PWA文件</h3>
+                        <p class="text-gray-600 mb-4">将所有PWA文件部署到Web服务器上，以便PWA Builder可以访问。</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="bg-blue-100 text-blue-800 text-xs font-medium px-3 py-1 rounded-full">GitHub Pages</span>
+                            <span class="bg-green-100 text-green-800 text-xs font-medium px-3 py-1 rounded-full">Netlify</span>
+                            <span class="bg-purple-100 text-purple-800 text-xs font-medium px-3 py-1 rounded-full">Vercel</span>
+                            <span class="bg-yellow-100 text-yellow-800 text-xs font-medium px-3 py-1 rounded-full">任意Web服务器</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 步骤3 -->
+                <div class="step-card bg-white p-6 rounded-lg shadow-md flex flex-col md:flex-row">
+                    <div class="flex-shrink-0 w-16 h-16 rounded-full bg-primary text-white flex items-center justify-center text-2xl font-bold mb-4 md:mb-0">3</div>
+                    <div class="md:ml-6">
+                        <h3 class="text-xl font-semibold mb-3">使用PWA Builder生成APK</h3>
+                        <p class="text-gray-600 mb-4">访问<a href="https://www.pwabuilder.com/" class="text-blue-600 underline">PWA Builder</a>，输入您的PWA URL，然后选择Android平台构建APK。</p>
+                        <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4">
+                            <p class="text-sm text-yellow-700"><i class="fa fa-info-circle mr-2"></i> PWA Builder是一个免费的在线工具，可以将任何PWA转换为原生移动应用格式。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 步骤4 -->
+                <div class="step-card bg-white p-6 rounded-lg shadow-md flex flex-col md:flex-row">
+                    <div class="flex-shrink-0 w-16 h-16 rounded-full bg-primary text-white flex items-center justify-center text-2xl font-bold mb-4 md:mb-0">4</div>
+                    <div class="md:ml-6">
+                        <h3 class="text-xl font-semibold mb-3">安装APK到您的设备</h3>
+                        <p class="text-gray-600 mb-4">将生成的APK文件传输到您的Android设备，然后按照屏幕提示完成安装。</p>
+                        <div class="bg-gray-100 p-4 rounded-md">
+                            <p class="text-sm text-gray-700"><i class="fa fa-exclamation-triangle text-yellow-500 mr-2"></i> 您可能需要在设备设置中允许安装来自未知来源的应用。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-16">
+            <h2 class="text-2xl font-bold mb-6 text-center text-gray-800">替代方案：使用Cordova</h2>
+            <div class="bg-white p-6 rounded-lg shadow-md">
+                <ol class="list-decimal list-inside space-y-4 text-gray-700">
+                    <li>安装Node.js和npm</li>
+                    <li>安装Cordova：<code class="bg-gray-100 px-2 py-1 rounded text-sm">npm install -g cordova</code></li>
+                    <li>创建新项目：<code class="bg-gray-100 px-2 py-1 rounded text-sm">cordova create PomodoroApp com.example.pomodoro PomodoroApp</code></li>
+                    <li>添加Android平台：<code class="bg-gray-100 px-2 py-1 rounded text-sm">cd PomodoroApp && cordova platform add android</code></li>
+                    <li>将本项目的所有文件复制到<code class="bg-gray-100 px-2 py-1 rounded text-sm">www</code>目录</li>
+                    <li>构建APK：<code class="bg-gray-100 px-2 py-1 rounded text-sm">cordova build android</code></li>
+                </ol>
+            </div>
+        </section>
+
+        <section class="text-center">
+            <a href="index.html" class="inline-block bg-primary hover:bg-primary/90 text-white font-bold py-3 px-8 rounded-full transition-all duration-300 shadow-lg hover:shadow-xl">
+                体验番茄时间应用
+            </a>
+            <p class="mt-4 text-gray-600">或者查看完整的使用说明</p>
+        </section>
+    </main>
+
+    <footer class="bg-gray-800 text-white py-10 px-4">
+        <div class="max-w-4xl mx-auto text-center">
+            <h3 class="text-xl font-bold mb-4">番茄时间应用</h3>
+            <p class="text-gray-400 mb-6">专注提升工作效率</p>
+            <div class="flex justify-center space-x-4">
+                <a href="#" class="text-gray-400 hover:text-white transition-colors"><i class="fa fa-github text-2xl"></i></a>
+                <a href="#" class="text-gray-400 hover:text-white transition-colors"><i class="fa fa-twitter text-2xl"></i></a>
+                <a href="#" class="text-gray-400 hover:text-white transition-colors"><i class="fa fa-envelope text-2xl"></i></a>
+            </div>
+            <p class="mt-8 text-gray-500 text-sm">© 2024 番茄时间应用. 保留所有权利.</p>
+        </div>
+    </footer>
+
+    <script>
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+</body>
+</html>

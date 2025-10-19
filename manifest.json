@@ -1,0 +1,30 @@
+{
+  "name": "番茄时间",
+  "short_name": "番茄时间",
+  "description": "专注提升工作效率的番茄时间管理工具",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#F7FFF7",
+  "theme_color": "#FF6B6B",
+  "orientation": "portrait",
+  "shortcuts": [
+    {
+      "name": "开始工作",
+      "short_name": "工作",
+      "description": "开始一个番茄工作计时",
+      "url": "?mode=work"
+    },
+    {
+      "name": "开始休息",
+      "short_name": "休息",
+      "description": "开始休息计时",
+      "url": "?mode=rest"
+    }
+  ],
+  "related_applications": [],
+  "prefer_related_applications": false,
+  "categories": ["productivity", "utilities", "time-management"],
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "prefer_related_applications": false
+}

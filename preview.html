@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>番茄时间应用 - 预览与测试</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+        .phone-frame {
+            position: relative;
+            max-width: 360px;
+            margin: 0 auto;
+            height: 740px;
+            border: 20px solid #333;
+            border-radius: 40px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        .phone-frame::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 160px;
+            height: 25px;
+            background: #333;
+            border-radius: 0 0 20px 20px;
+            z-index: 1;
+        }
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            background: #fff;
+        }
+        .action-button {
+            transition: all 0.3s ease;
+        }
+        .action-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(255, 107, 107, 0.3);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <header class="bg-red-500 text-white py-8 px-4 shadow-md">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex flex-col md:flex-row items-center justify-between">
+                <div class="mb-6 md:mb-0">
+                    <h1 class="text-3xl font-bold">番茄时间应用</h1>
+                    <p class="mt-2 opacity-90">专注提升工作效率</p>
+                </div>
+                <div class="flex space-x-4">
+                    <a href="index.html" class="bg-white text-red-500 px-6 py-3 rounded-full font-medium shadow-md hover:bg-opacity-90 transition-colors">
+                        <i class="fa fa-clock-o mr-2"></i> 打开应用
+                    </a>
+                    <a href="#guide" class="bg-transparent border-2 border-white text-white px-6 py-3 rounded-full font-medium hover:bg-white hover:bg-opacity-20 transition-colors">
+                        <i class="fa fa-book mr-2"></i> 使用指南
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto py-12 px-4">
+        <section class="mb-16">
+            <h2 class="text-2xl font-bold mb-8 text-center text-gray-800">应用预览</h2>
+            <div class="phone-frame">
+                <div class="phone-screen">
+                    <!-- 这里嵌入番茄应用的iframe预览 -->
+                    <iframe src="index.html" width="100%" height="100%" frameborder="0" scrolling="yes"></iframe>
+                </div>
+            </div>
+            <p class="text-center mt-6 text-gray-600">这是应用在手机上的预览效果</p>
+        </section>
+
+        <section id="guide" class="mb-16">
+            <h2 class="text-2xl font-bold mb-8 text-center text-gray-800">快速开始指南</h2>
+            
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <div class="w-14 h-14 bg-red-100 rounded-full flex items-center justify-center mb-4">
+                        <i class="fa fa-play-circle text-3xl text-red-500"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">开始使用应用</h3>
+                    <ol class="list-decimal list-inside space-y-2 text-gray-700">
+                        <li>点击「打开应用」按钮</li>
+                        <li>选择工作或休息模式</li>
+                        <li>设置您需要的时间长度</li>
+                        <li>点击开始按钮开始计时</li>
+                        <li>计时结束后会自动提醒您</li>
+                    </ol>
+                </div>
+                
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <div class="w-14 h-14 bg-green-100 rounded-full flex items-center justify-center mb-4">
+                        <i class="fa fa-mobile text-3xl text-green-500"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">获取APK安装包</h3>
+                    <ol class="list-decimal list-inside space-y-2 text-gray-700">
+                        <li>双击运行 <code class="bg-gray-100 px-2 py-1 rounded">start_server.bat</code> 启动本地服务器</li>
+                        <li>访问 <a href="https://www.pwabuilder.com" class="text-blue-600 underline">PWA Builder</a> 网站</li>
+                        <li>输入您的PWA网址（如：<code class="bg-gray-100 px-2 py-1 rounded">https://your-github-pages-url</code>）</li>
+                        <li>选择Android平台并生成APK</li>
+                        <li>下载APK并安装到您的设备上</li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-16">
+            <h2 class="text-2xl font-bold mb-8 text-center text-gray-800">核心功能</h2>
+            
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition-shadow">
+                    <i class="fa fa-clock-o text-4xl text-red-500 mb-4"></i>
+                    <h3 class="text-xl font-semibold mb-2">番茄计时</h3>
+                    <p class="text-gray-600">支持自定义工作和休息时长，让您专注工作，适当休息。</p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition-shadow">
+                    <i class="fa fa-pie-chart text-4xl text-orange-500 mb-4"></i>
+                    <h3 class="text-xl font-semibold mb-2">进度显示</h3>
+                    <p class="text-gray-600">直观的进度环显示，让您随时了解剩余时间。</p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition-shadow">
+                    <i class="fa fa-line-chart text-4xl text-blue-500 mb-4"></i>
+                    <h3 class="text-xl font-semibold mb-2">数据统计</h3>
+                    <p class="text-gray-600">记录您的工作数据，包括完成的番茄数和专注时间。</p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition-shadow">
+                    <i class="fa fa-volume-up text-4xl text-green-500 mb-4"></i>
+                    <h3 class="text-xl font-semibold mb-2">提醒功能</h3>
+                    <p class="text-gray-600">计时结束时播放提示音和振动提醒，帮助您及时切换状态。</p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition-shadow">
+                    <i class="fa fa-cog text-4xl text-purple-500 mb-4"></i>
+                    <h3 class="text-xl font-semibold mb-2">自定义设置</h3>
+                    <p class="text-gray-600">灵活调整工作和休息时间，适应不同的工作节奏和需求。</p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition-shadow">
+                    <i class="fa fa-wifi text-4xl text-indigo-500 mb-4"></i>
+                    <h3 class="text-xl font-semibold mb-2">离线使用</h3>
+                    <p class="text-gray-600">支持离线工作，无需网络连接，随时随地使用您的番茄计时器。</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="text-center">
+            <h2 class="text-2xl font-bold mb-6 text-gray-800">准备好开始专注工作了吗？</h2>
+            <a href="index.html" class="action-button bg-red-500 text-white text-xl font-bold py-4 px-10 rounded-full inline-block">
+                <i class="fa fa-tomato mr-3"></i> 立即使用番茄时间
+            </a>
+        </section>
+    </main>
+
+    <footer class="bg-gray-800 text-white py-8 px-4">
+        <div class="max-w-6xl mx-auto text-center">
+            <h3 class="text-xl font-bold mb-4">番茄时间应用</h3>
+            <p class="text-gray-400 mb-6">让工作更高效，让休息更科学</p>
+            <p class="text-gray-500 text-sm">© 2024 番茄时间应用. 保留所有权利.</p>
+        </div>
+    </footer>
+
+    <script>
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+</body>
+</html>

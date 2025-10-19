@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#FF6B6B">
+    <meta name="description" content="专注提升工作效率的番茄时间管理工具">
+    <link rel="manifest" href="manifest.json">
+    <!-- 移除图片引用 -->
+    <title>番茄时间</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#FF6B6B',
+                        secondary: '#4ECDC4',
+                        dark: '#292F36',
+                        light: '#F7FFF7',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .clock-shadow {
+                box-shadow: 0 0 30px rgba(255, 107, 107, 0.3);
+            }
+            .btn-shadow {
+                box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            }
+            .btn-shadow-hover {
+                box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            }
+            .progress-animation {
+                transition: stroke-dashoffset 1s linear;
+            }
+            .card {
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+            }
+            .bounce-animation {
+                animation: bounce 0.6s ease;
+            }
+            @keyframes bounce {
+                0%, 20%, 53%, 80%, 100% {
+                    transform: translate3d(0,0,0);
+                }
+                40%, 43% {
+                    transform: translate3d(0, -8px, 0);
+                }
+                70% {
+                    transform: translate3d(0, -4px, 0);
+                }
+                90% {
+                    transform: translate3d(0, -2px, 0);
+                }
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-b from-light to-gray-100 min-h-screen flex flex-col items-center justify-start pt-8 pb-16 px-4 font-sans text-dark">
+    <!-- 应用标题 -->
+    <header class="w-full max-w-md mb-8 text-center">
+        <div class="relative inline-block">
+            <div class="w-16 h-16 mx-auto mb-2 bg-primary rounded-full flex items-center justify-center text-white text-3xl">
+                <i class="fa fa-tomato"></i>
+            </div>
+            <span class="absolute -top-2 -right-2 bg-primary text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center">
+                <i class="fa fa-clock-o"></i>
+            </span>
+        </div>
+        <h1 class="text-[clamp(1.8rem,5vw,2.5rem)] font-bold text-primary mb-2">番茄时间</h1>
+        <p class="text-gray-600 text-sm">专注工作，高效休息</p>
+    </header>
+
+    <!-- 主要内容区域 -->
+    <main class="w-full max-w-md flex flex-col items-center">
+        <!-- 模式切换 -->
+        <div class="w-full bg-white/70 rounded-full p-1 mb-8 flex justify-center shadow-sm card">
+            <button id="workModeBtn" class="flex-1 py-3 px-4 rounded-full text-white bg-primary font-medium transition-all duration-300">
+                工作模式
+            </button>
+            <button id="restModeBtn" class="flex-1 py-3 px-4 rounded-full text-gray-600 font-medium transition-all duration-300">
+                休息模式
+            </button>
+        </div>
+
+        <!-- 时钟显示 -->
+        <div class="relative w-64 h-64 mb-8 flex items-center justify-center">
+            <!-- 时钟圆环 -->
+            <div class="absolute inset-0 rounded-full border-8 border-primary/10 clock-shadow"></div>
+            <!-- 进度环 -->
+            <svg class="w-full h-full" viewBox="0 0 100 100">
+                <circle
+                    cx="50"
+                    cy="50"
+                    r="45"
+                    fill="none"
+                    stroke="#E5E7EB"
+                    stroke-width="8"
+                ></circle>
+                <circle
+                    id="progressCircle"
+                    cx="50"
+                    cy="50"
+                    r="45"
+                    fill="none"
+                    stroke="#FF6B6B"
+                    stroke-width="8"
+                    stroke-linecap="round"
+                    stroke-dasharray="282.74"
+                    stroke-dashoffset="0"
+                    transform="rotate(-90 50 50)"
+                    class="transition-all duration-1000 linear"
+                ></circle>
+            </svg>
+            <!-- 时间显示 -->
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <div id="timerDisplay" class="text-[clamp(2.5rem,8vw,3.5rem)] font-bold text-dark mb-2">25:00</div>
+                <div id="modeText" class="text-sm text-gray-600">专注工作时间</div>
+            </div>
+        </div>
+
+        <!-- 控制按钮 -->
+        <div class="w-full flex justify-center gap-6 mb-12">
+            <button id="startBtn" class="w-20 h-20 rounded-full bg-primary text-white flex items-center justify-center btn-shadow transition-all duration-300 hover:btn-shadow-hover active:scale-95">
+                <i class="fa fa-play text-2xl"></i>
+            </button>
+            <button id="pauseBtn" class="w-20 h-20 rounded-full bg-gray-200 text-gray-700 flex items-center justify-center btn-shadow transition-all duration-300 hover:btn-shadow-hover active:scale-95 hidden">
+                <i class="fa fa-pause text-2xl"></i>
+            </button>
+            <button id="resetBtn" class="w-20 h-20 rounded-full bg-gray-200 text-gray-700 flex items-center justify-center btn-shadow transition-all duration-300 hover:btn-shadow-hover active:scale-95">
+                <i class="fa fa-refresh text-2xl"></i>
+            </button>
+        </div>
+
+        <!-- 统计信息 -->
+        <div class="w-full bg-white/70 rounded-xl p-4 mb-8 shadow-sm flex justify-between items-center card">
+            <div class="text-center">
+                <div id="completedPomodoro" class="text-2xl font-bold text-primary">0</div>
+                <div class="text-xs text-gray-500">已完成番茄</div>
+            </div>
+            <div class="h-10 w-px bg-gray-200"></div>
+            <div class="text-center">
+                <div id="totalFocusTime" class="text-2xl font-bold text-secondary">0</div>
+                <div class="text-xs text-gray-500">今日专注(分钟)</div>
+            </div>
+            <div class="h-10 w-px bg-gray-200"></div>
+            <div class="text-center">
+                <div id="streakDays" class="text-2xl font-bold text-green-500">0</div>
+                <div class="text-xs text-gray-500">连续天数</div>
+            </div>
+        </div>
+
+        <!-- 待办事项 -->
+        <div class="w-full bg-white/70 rounded-xl p-6 shadow-sm mb-8 card">
+            <h2 class="text-lg font-semibold mb-4 flex items-center">
+                <i class="fa fa-tasks text-primary mr-2"></i>
+                待办事项
+            </h2>
+            
+            <!-- 添加待办 -->
+            <div class="flex mb-4">
+                <input type="text" id="todoInput" class="flex-1 px-4 py-2 rounded-l-lg border border-gray-200 focus:outline-none focus:border-primary" placeholder="添加新的待办事项...">
+                <button id="addTodoBtn" class="bg-primary text-white px-4 py-2 rounded-r-lg hover:bg-primary/90 transition-colors">
+                    <i class="fa fa-plus"></i>
+                </button>
+            </div>
+            
+            <!-- 待办列表 -->
+            <div id="todoList" class="space-y-2 max-h-60 overflow-y-auto pr-2">
+                <!-- 待办事项将在这里动态生成 -->
+                <div class="text-gray-500 text-sm text-center py-4">
+                    暂无待办事项，添加一些吧！
+                </div>
+            </div>
+        </div>
+
+        <!-- 番茄树统计 -->
+        <div class="w-full bg-white/70 rounded-xl p-6 shadow-sm mb-8 card">
+            <h2 class="text-lg font-semibold mb-4 flex items-center">
+                <i class="fa fa-tree text-green-500 mr-2"></i>
+                番茄树统计
+            </h2>
+            <div id="pomodoroTree" class="h-48 grid grid-cols-7 gap-1 justify-items-center items-center">
+                <!-- 番茄树将在这里动态生成 -->
+            </div>
+            <div class="mt-3 text-xs text-gray-500 text-center">
+                过去7天完成的番茄数量
+            </div>
+        </div>
+
+        <!-- 时间设置 -->
+        <div class="w-full bg-white/70 rounded-xl p-6 shadow-sm card">
+            <h2 class="text-lg font-semibold mb-4">时间设置</h2>
+            
+            <!-- 工作时间设置 -->
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-1">工作时间 (分钟)</label>
+                <div class="flex items-center">
+                    <button id="decreaseWorkTime" class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center text-gray-600 transition-all hover:bg-gray-200">
+                        <i class="fa fa-minus"></i>
+                    </button>
+                    <input type="number" id="workTimeInput" class="mx-4 flex-1 text-center py-2 border-b border-gray-200 focus:outline-none focus:border-primary text-lg font-medium" value="25" min="1" max="60">
+                    <button id="increaseWorkTime" class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center text-gray-600 transition-all hover:bg-gray-200">
+                        <i class="fa fa-plus"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 休息时间设置 -->
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-1">短休息时间 (分钟)</label>
+                <div class="flex items-center">
+                    <button id="decreaseRestTime" class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center text-gray-600 transition-all hover:bg-gray-200">
+                        <i class="fa fa-minus"></i>
+                    </button>
+                    <input type="number" id="restTimeInput" class="mx-4 flex-1 text-center py-2 border-b border-gray-200 focus:outline-none focus:border-primary text-lg font-medium" value="5" min="1" max="30">
+                    <button id="increaseRestTime" class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center text-gray-600 transition-all hover:bg-gray-200">
+                        <i class="fa fa-plus"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 长休息时间设置 -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">长休息时间 (分钟)</label>
+                <div class="flex items-center">
+                    <button id="decreaseLongRestTime" class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center text-gray-600 transition-all hover:bg-gray-200">
+                        <i class="fa fa-minus"></i>
+                    </button>
+                    <input type="number" id="longRestTimeInput" class="mx-4 flex-1 text-center py-2 border-b border-gray-200 focus:outline-none focus:border-primary text-lg font-medium" value="15" min="1" max="60">
+                    <button id="increaseLongRestTime" class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center text-gray-600 transition-all hover:bg-gray-200">
+                        <i class="fa fa-plus"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="mt-auto pt-8 text-center text-gray-500 text-xs">
+        <p>© 2024 番茄时间 - 专注提升工作效率</p>
+    </footer>
+
+    <!-- 通知弹窗 -->
+    <div id="notification" class="fixed top-4 right-4 bg-dark text-white px-4 py-3 rounded-lg shadow-lg transform translate-x-full transition-transform duration-300 flex items-center z-50 max-w-xs">
+        <i id="notificationIcon" class="fa fa-check-circle text-green-400 mr-2"></i>
+        <span id="notificationMessage">提示信息</span>
+    </div>
+
+    <script>
+        // 检查并注册Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('service-worker.js')
+                    .then(registration => {
+                        console.log('Service Worker 注册成功:', registration.scope);
+                    })
+                    .catch(error => {
+                        console.log('Service Worker 注册失败:', error);
+                    });
+            });
+        }
+
+        // DOM元素
+        const workModeBtn = document.getElementById('workModeBtn');
+        const restModeBtn = document.getElementById('restModeBtn');
+        const timerDisplay = document.getElementById('timerDisplay');
+        const modeText = document.getElementById('modeText');
+        const startBtn = document.getElementById('startBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const workTimeInput = document.getElementById('workTimeInput');
+        const restTimeInput = document.getElementById('restTimeInput');
+        const longRestTimeInput = document.getElementById('longRestTimeInput');
+        const decreaseWorkTimeBtn = document.getElementById('decreaseWorkTime');
+        const increaseWorkTimeBtn = document.getElementById('increaseWorkTime');
+        const decreaseRestTimeBtn = document.getElementById('decreaseRestTime');
+        const increaseRestTimeBtn = document.getElementById('increaseRestTime');
+        const decreaseLongRestTimeBtn = document.getElementById('decreaseLongRestTime');
+        const increaseLongRestTimeBtn = document.getElementById('increaseLongRestTime');
+        const progressCircle = document.getElementById('progressCircle');
+        const notification = document.getElementById('notification');
+        const notificationIcon = document.getElementById('notificationIcon');
+        const notificationMessage = document.getElementById('notificationMessage');
+        const completedPomodoro = document.getElementById('completedPomodoro');
+        const totalFocusTime = document.getElementById('totalFocusTime');
+        const streakDays = document.getElementById('streakDays');
+        const todoInput = document.getElementById('todoInput');
+        const addTodoBtn = document.getElementById('addTodoBtn');
+        const todoList = document.getElementById('todoList');
+        const pomodoroTree = document.getElementById('pomodoroTree');
+
+        // 应用状态
+        let currentMode = 'work'; // 'work', 'rest', 'longRest'
+        let isRunning = false;
+        let timer = null;
+        let remainingSeconds = parseInt(workTimeInput.value) * 60;
+        let workDuration = remainingSeconds;
+        let restDuration = parseInt(restTimeInput.value) * 60;
+        let longRestDuration = parseInt(longRestTimeInput.value) * 60;
+        let pomodoroCount = 0;
+        let focusTimeToday = 0;
+        let lastActiveDate = '';
+        let streakCount = 0;
+        let todos = [];
+        let dailyPomodoroData = [];
+
+        // 常量
+        const CIRCUMFERENCE = 2 * Math.PI * 45;
+        progressCircle.style.strokeDasharray = CIRCUMFERENCE;
+
+        // 从本地存储加载数据
+        function loadData() {
+            const savedData = localStorage.getItem('pomodoroData');
+            if (savedData) {
+                const data = JSON.parse(savedData);
+                pomodoroCount = data.pomodoroCount || 0;
+                focusTimeToday = data.focusTimeToday || 0;
+                lastActiveDate = data.lastActiveDate || '';
+                streakCount = data.streakCount || 0;
+                todos = data.todos || [];
+                dailyPomodoroData = data.dailyPomodoroData || [];
+                
+                // 检查是否是新的一天
+                const today = new Date().toDateString();
+                if (lastActiveDate !== today) {
+                    // 如果是连续的第二天，增加连续天数
+                    if (isConsecutiveDay(lastActiveDate)) {
+                        streakCount++;
+                    } else if (lastActiveDate !== '') {
+                        // 如果不是连续的，重置连续天数
+                        streakCount = 1;
+                    }
+                    
+                    // 保存前一天的数据到每日统计
+                    saveDailyPomodoroData();
+                    
+                    // 更新日期和重置今日专注时间
+                    lastActiveDate = today;
+                    focusTimeToday = 0;
+                    saveData();
+                }
+            } else {
+                // 首次使用，初始化数据
+                lastActiveDate = new Date().toDateString();
+                streakCount = 1;
+                saveData();
+            }
+            
+            // 更新UI显示
+            updateStatsUI();
+            renderTodoList();
+            renderPomodoroTree();
+        }
+        
+        // 保存每日番茄数据
+        function saveDailyPomodoroData() {
+            const yesterday = new Date();
+            yesterday.setDate(yesterday.getDate() - 1);
+            const dateKey = yesterday.toISOString().split('T')[0];
+            
+            // 检查是否已有当天数据
+            const existingIndex = dailyPomodoroData.findIndex(item => item.date === dateKey);
+            
+            if (existingIndex >= 0) {
+                // 更新现有数据
+                dailyPomodoroData[existingIndex].count = pomodoroCount;
+            } else {
+                // 添加新数据
+                dailyPomodoroData.push({
+                    date: dateKey,
+                    count: pomodoroCount
+                });
+            }
+            
+            // 只保留最近30天的数据
+            if (dailyPomodoroData.length > 30) {
+                dailyPomodoroData.sort((a, b) => new Date(b.date) - new Date(a.date));
+                dailyPomodoroData = dailyPomodoroData.slice(0, 30);
+            }
+        }
+
+        // 保存数据到本地存储
+        function saveData() {
+            const data = {
+                pomodoroCount,
+                focusTimeToday,
+                lastActiveDate,
+                streakCount,
+                todos,
+                dailyPomodoroData
+            };
+            localStorage.setItem('pomodoroData', JSON.stringify(data));
+        }
+        
+        // 渲染待办列表
+        function renderTodoList() {
+            if (todos.length === 0) {
+                todoList.innerHTML = `
+                    <div class="text-gray-500 text-sm text-center py-4">
+                        暂无待办事项，添加一些吧！
+                    </div>
+                `;
+                return;
+            }
+            
+            todoList.innerHTML = '';
+            todos.forEach((todo, index) => {
+                const todoItem = document.createElement('div');
+                todoItem.className = `flex items-center p-3 rounded-lg border ${todo.completed ? 'border-gray-200 bg-gray-50' : 'border-primary/20'} transition-colors`;
+                
+                todoItem.innerHTML = `
+                    <button class="todo-complete-btn w-5 h-5 rounded-full border ${todo.completed ? 'border-green-500 bg-green-500' : 'border-primary'} flex-shrink-0 mr-3 transition-colors" data-index="${index}">
+                        ${todo.completed ? '<i class="fa fa-check text-white text-xs"></i>' : ''}
+                    </button>
+                    <div class="flex-1 ${todo.completed ? 'line-through text-gray-500' : ''}">${todo.text}</div>
+                    <div class="flex items-center">
+                        <span class="text-xs text-gray-500 mr-3">${todo.pomodoroCount || 0} 🍅</span>
+                        <button class="todo-delete-btn text-gray-400 hover:text-red-500 transition-colors" data-index="${index}">
+                            <i class="fa fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                
+                todoList.appendChild(todoItem);
+            });
+            
+            // 添加事件监听
+            document.querySelectorAll('.todo-complete-btn').forEach(btn => {
+                btn.addEventListener('click', toggleTodoComplete);
+            });
+            
+            document.querySelectorAll('.todo-delete-btn').forEach(btn => {
+                btn.addEventListener('click', deleteTodo);
+            });
+        }
+        
+        // 渲染番茄树
+        function renderPomodoroTree() {
+            pomodoroTree.innerHTML = '';
+            
+            // 获取过去7天的数据
+            const today = new Date();
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date(today);
+                date.setDate(date.getDate() - i);
+                const dateKey = date.toISOString().split('T')[0];
+                const dayName = date.toLocaleDateString('zh-CN', { weekday: 'short' });
+                
+                // 查找当天的番茄数量
+                const dayData = dailyPomodoroData.find(item => item.date === dateKey);
+                const count = dayData ? dayData.count : 0;
+                
+                // 创建树状图元素
+                const dayContainer = document.createElement('div');
+                dayContainer.className = 'flex flex-col items-center';
+                
+                // 创建树状表示
+                const treeHeight = Math.min(count * 10, 100); // 最大高度100px
+                const treeColor = count > 0 ? '#FF6B6B' : '#E5E7EB';
+                
+                dayContainer.innerHTML = `
+                    <div class="w-8 mb-1" style="height: ${treeHeight}px;">
+                        <svg viewBox="0 0 32 ${treeHeight}" class="w-full h-full">
+                            <rect x="0" y="${treeHeight - 8}" width="32" height="8" fill="#8B4513" rx="2"/>
+                            <rect x="4" y="0" width="24" height="${treeHeight - 8}" fill="${treeColor}" rx="8"/>
+                            ${count > 0 ? `<text x="16" y="${treeHeight / 2 + 4}" text-anchor="middle" fill="white" font-size="10">${count}</text>` : ''}
+                        </svg>
+                    </div>
+                    <div class="text-xs text-gray-600">${dayName}</div>
+                `;
+                
+                pomodoroTree.appendChild(dayContainer);
+            }
+        }
+        
+        // 添加待办事项
+        function addTodo() {
+            const text = todoInput.value.trim();
+            if (text) {
+                todos.push({
+                    text,
+                    completed: false,
+                    pomodoroCount: 0
+                });
+                todoInput.value = '';
+                saveData();
+                renderTodoList();
+                showNotification('待办事项已添加');
+            }
+        }
+        
+        // 切换待办事项完成状态
+        function toggleTodoComplete(e) {
+            const index = parseInt(e.currentTarget.dataset.index);
+            todos[index].completed = !todos[index].completed;
+            saveData();
+            renderTodoList();
+        }
+        
+        // 删除待办事项
+        function deleteTodo(e) {
+            const index = parseInt(e.currentTarget.dataset.index);
+            todos.splice(index, 1);
+            saveData();
+            renderTodoList();
+            showNotification('待办事项已删除', false);
+        }
+
+        // 检查是否是连续的日期
+        function isConsecutiveDay(dateString) {
+            if (!dateString) return false;
+            
+            const lastDate = new Date(dateString);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            const yesterday = new Date(today);
+            yesterday.setDate(yesterday.getDate() - 1);
+            
+            lastDate.setHours(0, 0, 0, 0);
+            
+            return lastDate.getTime() === yesterday.getTime();
+        }
+
+        // 更新统计UI
+        function updateStatsUI() {
+            completedPomodoro.textContent = pomodoroCount;
+            totalFocusTime.textContent = focusTimeToday;
+            streakDays.textContent = streakCount;
+        }
+
+        // 格式化时间显示
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        // 更新时钟显示
+        function updateTimerDisplay() {
+            timerDisplay.textContent = formatTime(remainingSeconds);
+            
+            // 更新进度环
+            const totalDuration = currentMode === 'work' ? workDuration : 
+                                 (currentMode === 'longRest' ? longRestDuration : restDuration);
+            const progress = (totalDuration - remainingSeconds) / totalDuration;
+            const dashoffset = CIRCUMFERENCE * (1 - progress);
+            progressCircle.style.strokeDashoffset = dashoffset;
+        }
+
+        // 显示通知
+        function showNotification(message, isSuccess = true) {
+            notificationMessage.textContent = message;
+            notificationIcon.className = isSuccess ? 
+                'fa fa-check-circle text-green-400 mr-2' : 
+                'fa fa-exclamation-circle text-yellow-400 mr-2';
+            notification.classList.remove('translate-x-full');
+            
+            setTimeout(() => {
+                notification.classList.add('translate-x-full');
+            }, 3000);
+        }
+
+        // 切换模式
+        function switchMode(mode) {
+            currentMode = mode;
+            
+            // 更新UI
+            if (mode === 'work') {
+                workModeBtn.classList.add('bg-primary', 'text-white');
+                workModeBtn.classList.remove('text-gray-600');
+                restModeBtn.classList.remove('bg-secondary', 'text-white');
+                restModeBtn.classList.add('text-gray-600');
+                modeText.textContent = '专注工作时间';
+                progressCircle.classList.remove('stroke-secondary', 'stroke-green-500');
+                progressCircle.classList.add('stroke-primary');
+                remainingSeconds = workDuration;
+            } else if (mode === 'longRest') {
+                restModeBtn.classList.add('bg-green-500', 'text-white');
+                restModeBtn.classList.remove('text-gray-600');
+                workModeBtn.classList.remove('bg-primary', 'text-white');
+                workModeBtn.classList.add('text-gray-600');
+                modeText.textContent = '长休息时间';
+                progressCircle.classList.remove('stroke-primary', 'stroke-secondary');
+                progressCircle.classList.add('stroke-green-500');
+                remainingSeconds = longRestDuration;
+            } else {
+                restModeBtn.classList.add('bg-secondary', 'text-white');
+                restModeBtn.classList.remove('text-gray-600');
+                workModeBtn.classList.remove('bg-primary', 'text-white');
+                workModeBtn.classList.add('text-gray-600');
+                modeText.textContent = '短休息时间';
+                progressCircle.classList.remove('stroke-primary', 'stroke-green-500');
+                progressCircle.classList.add('stroke-secondary');
+                remainingSeconds = restDuration;
+            }
+            
+            updateTimerDisplay();
+        }
+
+        // 开始计时
+        function startTimer() {
+            if (isRunning) return;
+            
+            // 获取AudioContext权限
+            if (!window.audioContext) {
+                window.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            
+            isRunning = true;
+            startBtn.classList.add('hidden');
+            pauseBtn.classList.remove('hidden');
+            
+            timer = setInterval(() => {
+                if (remainingSeconds > 0) {
+                    remainingSeconds--;
+                    updateTimerDisplay();
+                } else {
+                    // 计时结束
+                    clearInterval(timer);
+                    isRunning = false;
+                    startBtn.classList.remove('hidden');
+                    pauseBtn.classList.add('hidden');
+                    
+                    // 如果是工作模式结束，增加统计
+                    if (currentMode === 'work') {
+                        pomodoroCount++;
+                        focusTimeToday += workDuration / 60;
+                        
+                        // 保存到每日统计
+                        saveDailyPomodoroData();
+                        
+                        // 更新选中的待办事项的番茄数
+                        if (todos.length > 0 && !todos.every(todo => todo.completed)) {
+                            const activeTodoIndex = todos.findIndex(todo => !todo.completed);
+                            if (activeTodoIndex >= 0) {
+                                todos[activeTodoIndex].pomodoroCount = (todos[activeTodoIndex].pomodoroCount || 0) + 1;
+                            }
+                        }
+                        
+                        saveData();
+                        updateStatsUI();
+                        renderTodoList();
+                        renderPomodoroTree();
+                        showNotification('番茄完成！休息一下吧');
+                    } else {
+                        showNotification('休息结束，开始专注工作');
+                    }
+                    
+                    // 播放提示音
+                    playAlarm();
+                    
+                    // 振动提醒（在移动设备上）
+                    if (navigator.vibrate) {
+                        navigator.vibrate([500, 200, 500]);
+                    }
+                    
+                    // 添加弹跳动画
+                    timerDisplay.classList.add('bounce-animation');
+                    setTimeout(() => {
+                        timerDisplay.classList.remove('bounce-animation');
+                    }, 600);
+                    
+                    // 自动切换模式
+                    if (currentMode === 'work') {
+                        // 每4个番茄后休息时间加长
+                        if (pomodoroCount % 4 === 0) {
+                            switchMode('longRest');
+                        } else {
+                            switchMode('rest');
+                        }
+                    } else {
+                        switchMode('work');
+                    }
+                }
+            }, 1000);
+        }
+
+        // 暂停计时
+        function pauseTimer() {
+            if (!isRunning) return;
+            
+            clearInterval(timer);
+            isRunning = false;
+            startBtn.classList.remove('hidden');
+            pauseBtn.classList.add('hidden');
+            showNotification('已暂停', false);
+        }
+
+        // 重置计时
+        function resetTimer() {
+            pauseTimer();
+            remainingSeconds = currentMode === 'work' ? workDuration : 
+                              (currentMode === 'longRest' ? longRestDuration : restDuration);
+            updateTimerDisplay();
+            showNotification('已重置', false);
+        }
+
+        // 播放提示音
+        function playAlarm() {
+            try {
+                if (!window.audioContext) {
+                    window.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                
+                // 解锁Web Audio API (iOS设备需要用户交互)
+                if (window.audioContext.state === 'suspended') {
+                    window.audioContext.resume();
+                }
+                
+                const oscillator = window.audioContext.createOscillator();
+                const gainNode = window.audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(window.audioContext.destination);
+                
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(800, window.audioContext.currentTime);
+                gainNode.gain.setValueAtTime(0.1, window.audioContext.currentTime);
+                
+                oscillator.start();
+                oscillator.stop(window.audioContext.currentTime + 0.3);
+                
+                setTimeout(() => {
+                    const oscillator2 = window.audioContext.createOscillator();
+                    const gainNode2 = window.audioContext.createGain();
+                    
+                    oscillator2.connect(gainNode2);
+                    gainNode2.connect(window.audioContext.destination);
+                    
+                    oscillator2.type = 'sine';
+                    oscillator2.frequency.setValueAtTime(1000, window.audioContext.currentTime);
+                    gainNode2.gain.setValueAtTime(0.1, window.audioContext.currentTime);
+                    
+                    oscillator2.start();
+                    oscillator2.stop(window.audioContext.currentTime + 0.3);
+                    
+                    // 第三声
+                    setTimeout(() => {
+                        const oscillator3 = window.audioContext.createOscillator();
+                        const gainNode3 = window.audioContext.createGain();
+                        
+                        oscillator3.connect(gainNode3);
+                        gainNode3.connect(window.audioContext.destination);
+                        
+                        oscillator3.type = 'sine';
+                        oscillator3.frequency.setValueAtTime(1200, window.audioContext.currentTime);
+                        gainNode3.gain.setValueAtTime(0.1, window.audioContext.currentTime);
+                        
+                        oscillator3.start();
+                        oscillator3.stop(window.audioContext.currentTime + 0.3);
+                    }, 350);
+                }, 350);
+            } catch (e) {
+                console.log('无法播放提示音:', e);
+            }
+        }
+
+        // 更新工作时间
+        function updateWorkTime() {
+            workDuration = parseInt(workTimeInput.value) * 60;
+            if (currentMode === 'work' && !isRunning) {
+                remainingSeconds = workDuration;
+                updateTimerDisplay();
+            }
+        }
+
+        // 更新休息时间
+        function updateRestTime() {
+            restDuration = parseInt(restTimeInput.value) * 60;
+            if (currentMode === 'rest' && !isRunning) {
+                remainingSeconds = restDuration;
+                updateTimerDisplay();
+            }
+        }
+
+        // 更新长休息时间
+        function updateLongRestTime() {
+            longRestDuration = parseInt(longRestTimeInput.value) * 60;
+            if (currentMode === 'longRest' && !isRunning) {
+                remainingSeconds = longRestDuration;
+                updateTimerDisplay();
+            }
+        }
+
+        // 事件监听
+        workModeBtn.addEventListener('click', () => switchMode('work'));
+        restModeBtn.addEventListener('click', () => {
+            // 点击休息按钮时，如果已经完成至少一个番茄，且是第4个番茄，则进入长休息
+            if (pomodoroCount > 0 && pomodoroCount % 4 === 0) {
+                switchMode('longRest');
+            } else {
+                switchMode('rest');
+            }
+        });
+        startBtn.addEventListener('click', startTimer);
+        pauseBtn.addEventListener('click', pauseTimer);
+        resetBtn.addEventListener('click', resetTimer);
+        
+        workTimeInput.addEventListener('change', updateWorkTime);
+        restTimeInput.addEventListener('change', updateRestTime);
+        longRestTimeInput.addEventListener('change', updateLongRestTime);
+        
+        decreaseWorkTimeBtn.addEventListener('click', () => {
+            let value = parseInt(workTimeInput.value);
+            if (value > 1) {
+                workTimeInput.value = value - 1;
+                updateWorkTime();
+            }
+        });
+        
+        increaseWorkTimeBtn.addEventListener('click', () => {
+            let value = parseInt(workTimeInput.value);
+            if (value < 60) {
+                workTimeInput.value = value + 1;
+                updateWorkTime();
+            }
+        });
+        
+        decreaseRestTimeBtn.addEventListener('click', () => {
+            let value = parseInt(restTimeInput.value);
+            if (value > 1) {
+                restTimeInput.value = value - 1;
+                updateRestTime();
+            }
+        });
+        
+        increaseRestTimeBtn.addEventListener('click', () => {
+            let value = parseInt(restTimeInput.value);
+            if (value < 30) {
+                restTimeInput.value = value + 1;
+                updateRestTime();
+            }
+        });
+        
+        decreaseLongRestTimeBtn.addEventListener('click', () => {
+            let value = parseInt(longRestTimeInput.value);
+            if (value > 1) {
+                longRestTimeInput.value = value - 1;
+                updateLongRestTime();
+            }
+        });
+        
+        increaseLongRestTimeBtn.addEventListener('click', () => {
+            let value = parseInt(longRestTimeInput.value);
+            if (value < 60) {
+                longRestTimeInput.value = value + 1;
+                updateLongRestTime();
+            }
+        });
+
+        // 触摸事件优化 - 防止点击延迟
+        document.addEventListener('touchstart', function() {}, true);
+        
+        // 禁止双击缩放
+        document.addEventListener('dblclick', function(e) {
+            e.preventDefault();
+        }, { passive: false });
+        
+        // 待办事项相关事件监听
+        addTodoBtn.addEventListener('click', addTodo);
+        todoInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addTodo();
+            }
+        });
+
+        // 初始化
+        loadData();
+        updateTimerDisplay();
+        showNotification('欢迎使用番茄时间！', true);
+    </script>
+</body>
+</html>
